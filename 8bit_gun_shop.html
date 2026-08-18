@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8-BIT WEAPON SHOP | 像素軍火庫</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #090a10;
+            --panel-bg: #131521;
+            --panel-border: #2a2e45;
+            --neon-green: #00ff66;
+            --neon-pink: #ff0055;
+            --neon-yellow: #ffe600;
+            --neon-cyan: #00e5ff;
+            --text-color: #e0e6ed;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-color);
+            font-family: 'VT323', 'Consolas', monospace;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 10px;
+            position: relative;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(#1a1d30 15%, transparent 16%),
+                radial-gradient(#1a1d30 15%, transparent 16%);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+        }
+
+        /* CRT Screen Overlay */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            z-index: 999;
+            background-size: 100% 3px, 6px 100%;
+            pointer-events: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            z-index: 1;
+        }
+
+        /* Header Styling */
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: var(--panel-bg);
+            border: 4px solid var(--neon-green);
+            box-shadow: 0 0 15px rgba(0, 255, 102, 0.3), inset 0 0 10px rgba(0, 255, 102, 0.1);
+            position: relative;
+        }
+
+        header h1 {
+            font-family: 'Press Start 2P', cursive, monospace;
+            font-size: 1.6rem;
+            color: var(--neon-green);
+            text-shadow: 3px 3px 0px #000;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            animation: pulse 2s infinite alternate;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            color: var(--neon-yellow);
+            letter-spacing: 1px;
+        }
+
+        @keyframes pulse {
+            0% { text-shadow: 3px 3px 0px #000, 0 0 5px var(--neon-green); }
+            100% { text-shadow: 3px 3px 0px #000, 0 0 15px var(--neon-green); }
+        }
+
+        /* Shop Grid Layout */
+        .shop-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .shop-layout {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Section Boxes */
+        .section-box {
+            background: var(--panel-bg);
+            border: 4px solid var(--panel-border);
+            padding: 18px;
+            position: relative;
+            box-shadow: 6px 6px 0px #000;
+        }
+
+        .section-box.active-border {
+            border-color: var(--neon-cyan);
+        }
+
+        .section-title {
+            font-family: 'Press Start 2P', cursive, monospace;
+            font-size: 0.9rem;
+            color: var(--neon-cyan);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px dashed var(--panel-border);
+            padding-bottom: 8px;
+        }
+
+        .section-title::before {
+            content: "▶";
+            color: var(--neon-pink);
+            font-size: 0.8rem;
+        }
+
+        /* Item Grid */
+        .item-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+        }
+
+        .item-card {
+            background: #0d0e17;
+            border: 3px solid #23273a;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .item-card:hover {
+            border-color: var(--neon-yellow);
+            transform: translateY(-2px);
+            background: #181b2b;
+        }
+
+        .item-card.selected {
+            border-color: var(--neon-pink);
+            background: #251222;
+            box-shadow: 0 0 10px rgba(255, 0, 85, 0.4);
+        }
+
+        .item-card.selected::after {
+            content: "EQUIPPED";
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.5rem;
+            position: absolute;
+            top: -8px;
+            right: 4px;
+            background: var(--neon-pink);
+            color: #fff;
+            padding: 2px 4px;
+        }
+
+        .item-icon {
+            font-size: 2.2rem;
+            margin: 6px 0;
+            filter: drop-shadow(2px 2px 0px #000);
+        }
+
+        .item-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .item-price {
+            font-size: 1.1rem;
+            color: var(--neon-yellow);
+        }
+
+        /* Stats Bar */
+        .stat-bar {
+            margin-top: 6px;
+            background: #000;
+            height: 6px;
+            border: 1px solid #333;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            background: var(--neon-green);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* Cart & Summary Box */
+        .checkout-box {
+            grid-column: 1 / -1;
+            background: #10121e;
+            border: 4px solid var(--neon-yellow);
+            padding: 20px;
+            box-shadow: 6px 6px 0px #000;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .summary-details {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        @media (min-width: 600px) {
+            .summary-details {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .summary-card {
+            background: #090a10;
+            border: 2px dashed #3a3f58;
+            padding: 12px;
+        }
+
+        .summary-card h4 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.75rem;
+            color: #8892b0;
+            margin-bottom: 8px;
+        }
+
+        .summary-card .selected-val {
+            font-size: 1.4rem;
+            color: var(--neon-green);
+        }
+
+        .total-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #000;
+            padding: 12px 18px;
+            border: 2px solid var(--neon-green);
+            font-size: 1.4rem;
+        }
+
+        .total-display .price-tag {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 1.2rem;
+            color: var(--neon-yellow);
+        }
+
+        /* Pixel Button */
+        .buy-btn {
+            font-family: 'Press Start 2P', cursive, monospace;
+            font-size: 1rem;
+            padding: 16px;
+            background: var(--neon-green);
+            color: #000;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #00993d, 0 10px 0 #000;
+            transition: all 0.1s ease;
+            width: 100%;
+            text-align: center;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        .buy-btn:hover {
+            background: #33ff85;
+            transform: translateY(2px);
+            box-shadow: 0 4px 0 #00993d, 0 8px 0 #000;
+        }
+
+        .buy-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 #00993d, 0 4px 0 #000;
+        }
+
+        /* Modal Pop-up */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--panel-bg);
+            border: 4px solid var(--neon-pink);
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.5);
+            max-width: 450px;
+            width: 100%;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            animation: popIn 0.2s ease-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 1rem;
+            color: var(--neon-pink);
+            margin-bottom: 15px;
+        }
+
+        .modal-body {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            text-align: left;
+            line-height: 1.8;
+            background: #090a10;
+            padding: 15px;
+            border: 2px solid var(--panel-border);
+        }
+
+        .modal-close {
+            font-family: 'Press Start 2P', monospace;
+            padding: 10px 20px;
+            background: var(--neon-cyan);
+            color: #000;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0099b8;
+        }
+
+        .modal-close:hover {
+            background: #4df0ff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header Section -->
+        <header>
+            <h1>★ 8-BIT WEAPON SHOP ★</h1>
+            <p>[ 像素軍火補給站 - PRESS SELECT TO EQUIP ]</p>
+        </header>
+
+        <!-- Main Content -->
+        <div class="shop-layout">
+            
+            <!-- Primary Weapons -->
+            <div class="section-box">
+                <div class="section-title">PRIMARY WEAPON / 主武器</div>
+                <div class="item-grid" id="weaponGrid"></div>
+            </div>
+
+            <!-- Tactical Items -->
+            <div class="section-box">
+                <div class="section-title">TACTICAL ITEMS / 戰術裝備</div>
+                <div class="item-grid" id="tacticalGrid"></div>
+            </div>
+
+            <!-- Checkout Box -->
+            <div class="checkout-box">
+                <div class="summary-details">
+                    <div class="summary-card">
+                        <h4>[ EQUIPPED MAIN ]</h4>
+                        <div class="selected-val" id="dispWeapon">未選擇</div>
+                    </div>
+                    <div class="summary-card">
+                        <h4>[ EQUIPPED TACTICAL ]</h4>
+                        <div class="selected-val" id="dispTactical">未選擇</div>
+                    </div>
+                </div>
+
+                <div class="total-display">
+                    <span>TOTAL COST:</span>
+                    <span class="price-tag" id="totalPrice">$0</span>
+                </div>
+
+                <button class="buy-btn" id="buyBtn" onclick="checkout()">BUY WEAPONS [ENTER]</button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal Popup -->
+    <div class="modal-overlay" id="checkoutModal">
+        <div class="modal-content">
+            <div class="modal-title">★ PURCHASE SUCCESS ★</div>
+            <div class="modal-body" id="modalText"></div>
+            <button class="modal-close" onclick="closeModal()">OK [ESC]</button>
+        </div>
+    </div>
+
+    <script>
+        // Data Definitions
+        const weapons = [
+            { id: 'akm', name: 'AKM', price: 1200, icon: '🔫', atk: 75 },
+            { id: 'awm', name: 'AWM', price: 4500, icon: '🎯', atk: 98 },
+            { id: 's12k', name: 'S12K', price: 1800, icon: '💥', atk: 85 },
+            { id: 'nuke', name: '核彈', price: 99999, icon: '☢️', atk: 999 },
+            { id: 'm7', name: 'M7', price: 2100, icon: '⚡', atk: 78 },
+            { id: 'm14', name: 'M14', price: 2800, icon: '🗡️', atk: 82 }
+        ];
+
+        const tacticals = [
+            { id: 'c4', name: 'C4', price: 800, icon: '💣', aoe: 85 },
+            { id: 'grenade', name: '手榴彈', price: 300, icon: '🧨', aoe: 60 },
+            { id: 'molotov', name: '燃燒瓶', price: 250, icon: '🔥', aoe: 75 }
+        ];
+
+        let selectedWeapon = weapons[0];
+        let selectedTactical = tacticals[0];
+
+        // Web Audio API for 8-bit sound effects
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playRetroSound(freq, type = 'square', duration = 0.1) {
+            try {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e) {}
+        }
+
+        function playBuyFanfare() {
+            const notes = [261, 329, 392, 523];
+            notes.forEach((freq, i) => {
+                setTimeout(() => playRetroSound(freq, 'triangle', 0.15), i * 80);
+            });
+        }
+
+        // Render Grids
+        function renderShop() {
+            const wGrid = document.getElementById('weaponGrid');
+            const tGrid = document.getElementById('tacticalGrid');
+
+            wGrid.innerHTML = weapons.map(w => `
+                <div class="item-card ${selectedWeapon.id === w.id ? 'selected' : ''}" onclick="selectWeapon('${w.id}')">
+                    <div class="item-icon">${w.icon}</div>
+                    <div class="item-name">${w.name}</div>
+                    <div class="item-price">$${w.price.toLocaleString()}</div>
+                    <div class="stat-bar"><div class="stat-fill" style="width: ${Math.min(w.atk / 10, 100)}%"></div></div>
+                </div>
+            `).join('');
+
+            tGrid.innerHTML = tacticals.map(t => `
+                <div class="item-card ${selectedTactical.id === t.id ? 'selected' : ''}" onclick="selectTactical('${t.id}')">
+                    <div class="item-icon">${t.icon}</div>
+                    <div class="item-name">${t.name}</div>
+                    <div class="item-price">$${t.price.toLocaleString()}</div>
+                    <div class="stat-bar"><div class="stat-fill" style="width: ${t.aoe}%"></div></div>
+                </div>
+            `).join('');
+
+            updateSummary();
+        }
+
+        function selectWeapon(id) {
+            selectedWeapon = weapons.find(w => w.id === id);
+            playRetroSound(440);
+            renderShop();
+        }
+
+        function selectTactical(id) {
+            selectedTactical = tacticals.find(t => t.id === id);
+            playRetroSound(587);
+            renderShop();
+        }
+
+        function updateSummary() {
+            document.getElementById('dispWeapon').innerText = `${selectedWeapon.icon} ${selectedWeapon.name}`;
+            document.getElementById('dispTactical').innerText = `${selectedTactical.icon} ${selectedTactical.name}`;
+            const total = selectedWeapon.price + selectedTactical.price;
+            document.getElementById('totalPrice').innerText = `$${total.toLocaleString()}`;
+        }
+
+        function checkout() {
+            playBuyFanfare();
+            const total = selectedWeapon.price + selectedTactical.price;
+            const modal = document.getElementById('checkoutModal');
+            const modalText = document.getElementById('modalText');
+
+            modalText.innerHTML = `
+                <div>▸ 主武器：<span style="color:var(--neon-green)">${selectedWeapon.name}</span> ($${selectedWeapon.price})</div>
+                <div>▸ 戰術裝備：<span style="color:var(--neon-green)">${selectedTactical.name}</span> ($${selectedTactical.price})</div>
+                <hr style="border:1px dashed #333; margin:10px 0;">
+                <div>▸ 總計花費：<span style="color:var(--neon-yellow)">$${total.toLocaleString()}</span></div>
+                <div style="font-size:1rem; color:#888; margin-top:8px;">彈藥已裝填，祝您戰鬥順利！</div>
+            `;
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            playRetroSound(300);
+            document.getElementById('checkoutModal').style.display = 'none';
+        }
+
+        // Initialize
+        renderShop();
+    </script>
+</body>
+</html>
